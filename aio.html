@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIODown - Premium Downloader</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#ffffff',
+                        accent: '#404040',
+                        gray: {
+                            50: '#f9f9f9',
+                            100: '#f0f0f0',
+                            200: '#e5e5e5',
+                            300: '#d4d4d4',
+                            400: '#a3a3a3',
+                            500: '#737373',
+                            600: '#525252',
+                            700: '#404040',
+                            800: '#262626',
+                            900: '#171717'
+                        },
+                        pastel: {
+                            white: '#f8f9fa',
+                            black: '#343a40'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Gidugu', 'system-ui', 'sans-serif'],
+                        'mono-display': ['"Major Mono Display"', 'monospace'],
+                    },
+                    animation: {
+                        'infinite-scroll': 'infinite-scroll 25s linear infinite',
+                        'infinite-scroll-reverse': 'infinite-scroll-reverse 25s linear infinite',
+                        'wave': 'wave 1.5s linear infinite',
+                        'fade-in': 'fadeIn 0.6s ease-out',
+                        'slide-up': 'slideUp 0.6s ease-out',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        'infinite-scroll': {
+                            from: { transform: 'translateX(0)' },
+                            to: { transform: 'translateX(-100%)' }
+                        },
+                        'infinite-scroll-reverse': {
+                            from: { transform: 'translateX(-100%)' },
+                            to: { transform: 'translateX(0)' }
+                        },
+                        'wave': {
+                            '0%': { transform: 'scaleY(0.4)' },
+                            '50%': { transform: 'scaleY(1)' },
+                            '100%': { transform: 'scaleY(0.4)' }
+                        },
+                        'fadeIn': {
+                            from: { opacity: '0' },
+                            to: { opacity: '1' }
+                        },
+                        'slideUp': {
+                            from: { transform: 'translateY(20px)', opacity: '0' },
+                            to: { transform: 'translateY(0)', opacity: '1' }
+                        },
+                        'float': {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gidugu&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Major+Mono+Display&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Gidugu', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            color: #343a40;
+            overflow-x: hidden;
+            letter-spacing: 0.5px;
+        }
+        
+        .dark-mode {
+            background: linear-gradient(135deg, #343a40 0%, #212529 100%);
+            color: #f8f9fa;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 3px outset #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 
+                        0 5px 15px rgba(0, 0, 0, 0.07),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            transform: perspective(1000px) rotateX(0deg) rotateY(0deg);
+            transition: all 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: perspective(1000px) rotateX(1deg) rotateY(1deg) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15), 
+                        0 8px 20px rgba(0, 0, 0, 0.1),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        
+        .dark-mode .card {
+            background: rgba(52, 58, 64, 0.9);
+            border: 3px outset #495057;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 
+                        0 5px 15px rgba(0, 0, 0, 0.2),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .dark-mode .card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4), 
+                        0 8px 20px rgba(0, 0, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+        
+        .btn-primary {
+            background: #343a40;
+            color: #ffffff;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: 2px outset #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1),
+                        0 2px 4px rgba(0, 0, 0, 0.08);
+            transform: perspective(500px) translateZ(0);
+        }
+        
+        .dark-mode .btn-primary {
+            background: #f8f9fa;
+            color: #343a40;
+            border: 2px outset #495057;
+        }
+        
+        .btn-primary:hover {
+            transform: perspective(500px) translateZ(10px) translateY(-3px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15), 
+                        0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-mode .btn-primary:hover {
+            box-shadow: 0 8px 16px rgba(255, 255, 255, 0.1), 
+                        0 4px 8px rgba(255, 255, 255, 0.05);
+        }
+        
+        .platform-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin: 0 12px;
+            transition: all 0.3s ease;
+            background: #343a40;
+            color: #ffffff;
+            border: 2px outset #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: perspective(500px) translateZ(0);
+        }
+        
+        .dark-mode .platform-icon {
+            background: #f8f9fa;
+            color: #343a40;
+            border: 2px outset #495057;
+        }
+        
+        .platform-icon:hover {
+            transform: perspective(500px) translateZ(10px) translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .input-field {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px outset #ffffff;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            transform: perspective(500px) translateZ(0);
+        }
+        
+        .dark-mode .input-field {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px outset #495057;
+            color: #f8f9fa;
+        }
+        
+        .input-field:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: #343a40;
+            box-shadow: 0 0 0 2px rgba(52, 58, 64, 0.1),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.05);
+            transform: perspective(500px) translateZ(5px);
+        }
+        
+        .dark-mode .input-field:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #f8f9fa;
+            box-shadow: 0 0 0 2px rgba(248, 249, 250, 0.1),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .clear-btn {
+            background: rgba(52, 58, 64, 0.1);
+            transition: all 0.2s ease;
+            border: 1px outset #ffffff;
+        }
+        
+        .dark-mode .clear-btn {
+            background: rgba(248, 249, 250, 0.1);
+            border: 1px outset #495057;
+        }
+        
+        .clear-btn:hover {
+            background: rgba(52, 58, 64, 0.2);
+            transform: scale(1.1);
+        }
+        
+        .dark-mode .clear-btn:hover {
+            background: rgba(248, 249, 250, 0.2);
+        }
+        
+        .wave-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 50px;
+        }
+        
+        .wave-bar {
+            width: 6px;
+            height: 30px;
+            background: #343a40;
+            animation: wave 1.5s ease-in-out infinite;
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-mode .wave-bar {
+            background: #f8f9fa;
+        }
+        
+        .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+        .wave-bar:nth-child(6) { animation-delay: 0.5s; }
+        .wave-bar:nth-child(7) { animation-delay: 0.6s; }
+        
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #343a40;
+            border: 2px outset #ffffff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: perspective(500px) translateZ(0);
+        }
+        
+        .dark-mode .video-container {
+            border: 2px outset #495057;
+        }
+        
+        .video-container video, .video-container img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            object-fit: cover;
+        }
+        
+        .platform-scroll-container {
+            overflow: hidden;
+            position: relative;
+            width: 100%;
+        }
+        
+        .platform-scroll {
+            display: flex;
+            width: max-content;
+        }
+        
+        .platform-scroll-reverse {
+            display: flex;
+            width: max-content;
+        }
+        
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(52, 58, 64, 0.9);
+            color: white;
+            border: 2px outset #ffffff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transform: perspective(500px) translateZ(0);
+        }
+        
+        .dark-mode .theme-toggle {
+            background: rgba(248, 249, 250, 0.9);
+            color: #343a40;
+            border: 2px outset #495057;
+        }
+        
+        .theme-toggle:hover {
+            transform: perspective(500px) translateZ(10px) scale(1.1);
+        }
+        
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px outset rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px outset rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+        }
+        
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 2px outset rgba(34, 197, 94, 0.3);
+            color: #16a34a;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .dark-mode .success-message {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px outset rgba(34, 197, 94, 0.4);
+            color: #86efac;
+        }
+        
+        .header-title {
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            transform: perspective(500px) translateZ(10px);
+            animation: float 5s ease-in-out infinite;
+        }
+        
+        .result-card {
+            transform: perspective(1000px) rotateX(0deg);
+            transition: transform 0.5s ease;
+        }
+        
+        .result-card:hover {
+            transform: perspective(1000px) rotateX(5deg);
+        }
+        
+        @media (max-width: 768px) {
+            .platform-icon {
+                width: 40px;
+                height: 40px;
+                margin: 0 8px;
+            }
+            
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+                top: 15px;
+                right: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .platform-icon {
+                width: 35px;
+                height: 35px;
+                margin: 0 6px;
+            }
+            
+            .wave-bar {
+                width: 4px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- Theme Toggle -->
+    <button id="themeToggle" class="theme-toggle">
+        <i class="fas fa-moon"></i>
+    </button>
+
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="py-8 px-4 text-center fade-in">
+            <div class="max-w-4xl mx-auto">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4 font-mono-display header-title">
+                    AIODown
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                    Download video dan gambar dari 45+ platform dengan kualitas terbaik
+                </p>
+            </div>
+        </header>
+        
+        <!-- Animated Platform Icons -->
+        <div class="py-6 mb-8">
+            <div class="platform-scroll-container">
+                <div class="platform-scroll animate-infinite-scroll">
+                    <!-- First row - right to left -->
+                    <div class="platform-icon" title="Instagram">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="TikTok">
+                        <i class="fab fa-tiktok text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Facebook">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Twitter">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Pinterest">
+                        <i class="fab fa-pinterest text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snapchat">
+                        <i class="fab fa-snapchat text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="LinkedIn">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="WhatsApp">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Telegram">
+                        <i class="fab fa-telegram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Reddit">
+                        <i class="fab fa-reddit text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Twitch">
+                        <i class="fab fa-twitch text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vimeo">
+                        <i class="fab fa-vimeo text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Dailymotion">
+                        <i class="fab fa-dailymotion text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="MediaFire">
+                        <i class="fas fa-cloud-download-alt text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Terabox">
+                        <i class="fas fa-box text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Threads">
+                        <i class="fas fa-comments text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="NPM">
+                        <i class="fab fa-npm text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Douyin">
+                        <i class="fas fa-music text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Netflix">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Go Tube">
+                        <i class="fas fa-play-circle text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snack Video">
+                        <i class="fas fa-cookie-bite text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vidio">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                    <!-- Duplicate for seamless loop -->
+                    <div class="platform-icon" title="Instagram">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="TikTok">
+                        <i class="fab fa-tiktok text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Facebook">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Twitter">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Pinterest">
+                        <i class="fab fa-pinterest text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snapchat">
+                        <i class="fab fa-snapchat text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="LinkedIn">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="WhatsApp">
+                        <i class="fab fa-whatsapp text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Telegram">
+                        <i class="fab fa-telegram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Reddit">
+                        <i class="fab fa-reddit text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Twitch">
+                        <i class="fab fa-twitch text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vimeo">
+                        <i class="fab fa-vimeo text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Dailymotion">
+                        <i class="fab fa-dailymotion text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="MediaFire">
+                        <i class="fas fa-cloud-download-alt text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Terabox">
+                        <i class="fas fa-box text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Threads">
+                        <i class="fas fa-comments text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="NPM">
+                        <i class="fab fa-npm text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Douyin">
+                        <i class="fas fa-music text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Netflix">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Go Tube">
+                        <i class="fas fa-play-circle text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snack Video">
+                        <i class="fas fa-cookie-bite text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vidio">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="platform-scroll-container mt-4">
+                <div class="platform-scroll-reverse animate-infinite-scroll-reverse">
+                    <!-- Second row - left to right -->
+                    <div class="platform-icon" title="SoundCloud">
+                        <i class="fab fa-soundcloud text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Spotify">
+                        <i class="fab fa-spotify text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Tumblr">
+                        <i class="fab fa-tumblr text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Flickr">
+                        <i class="fab fa-flickr text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Imgur">
+                        <i class="fas fa-image text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Likee">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Kwai">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube Shorts">
+                        <i class="fas fa-mobile-alt text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Instagram">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="TikTok">
+                        <i class="fab fa-tiktok text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Facebook">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Douyin">
+                        <i class="fas fa-music text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Netflix">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Go Tube">
+                        <i class="fas fa-play-circle text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snack Video">
+                        <i class="fas fa-cookie-bite text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vidio">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                    <!-- Duplicate for seamless loop -->
+                    <div class="platform-icon" title="SoundCloud">
+                        <i class="fab fa-soundcloud text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Spotify">
+                        <i class="fab fa-spotify text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Tumblr">
+                        <i class="fab fa-tumblr text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Flickr">
+                        <i class="fab fa-flickr text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Imgur">
+                        <i class="fas fa-image text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Likee">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Kwai">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube Shorts">
+                        <i class="fas fa-mobile-alt text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Instagram">
+                        <i class="fab fa-instagram text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="YouTube">
+                        <i class="fab fa-youtube text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="TikTok">
+                        <i class="fab fa-tiktok text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Facebook">
+                        <i class="fab fa-facebook text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Douyin">
+                        <i class="fas fa-music text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Netflix">
+                        <i class="fas fa-film text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Go Tube">
+                        <i class="fas fa-play-circle text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Snack Video">
+                        <i class="fas fa-cookie-bite text-xl"></i>
+                    </div>
+                    <div class="platform-icon" title="Vidio">
+                        <i class="fas fa-video text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Card -->
+        <main class="flex-1 flex items-center justify-center px-4 pb-12">
+            <div class="w-full max-w-2xl card rounded-2xl p-6 md:p-8 slide-up">
+                <!-- Input Section -->
+                <div class="mb-8">
+                    <h2 class="text-2xl font-semibold mb-6 text-center">
+                        Masukkan URL Video
+                    </h2>
+                    <div class="flex flex-col md:flex-row gap-4">
+                        <div class="relative flex-grow">
+                            <input 
+                                type="text" 
+                                id="urlInput" 
+                                placeholder="https://www.instagram.com/reel/DLfN-rRPT-4/" 
+                                class="w-full p-4 pr-12 rounded-xl input-field placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none"
+                            >
+                            <button id="clearBtn" class="clear-btn absolute right-3 top-1/2 transform -translate-y-1/2 rounded-full w-8 h-8 flex items-center justify-center">
+                                <i class="fas fa-times text-sm"></i>
+                            </button>
+                        </div>
+                        <button 
+                            id="downloadBtn" 
+                            class="btn-primary px-6 py-4 rounded-xl font-semibold flex items-center justify-center"
+                        >
+                            <i class="fas fa-download mr-2"></i> Download
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-3 text-center">
+                        Support: Instagram, YouTube, TikTok, Facebook, Douyin, Netflix, Go Tube, Snack Video, Vidio dan 35+ platform lainnya
+                    </p>
+                </div>
+                
+                <!-- Loading Animation -->
+                <div id="loading" class="hidden flex-col items-center justify-center py-12">
+                    <div class="wave-loading mb-6">
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                        <div class="wave-bar"></div>
+                    </div>
+                    <p class="text-lg text-gray-600 dark:text-gray-300">Memproses permintaan Anda...</p>
+                </div>
+                
+                <!-- Error Message -->
+                <div id="errorMessage" class="hidden error-message rounded-xl p-4 mb-6 text-center">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <span id="errorText">Terjadi kesalahan. Silakan coba lagi.</span>
+                </div>
+                
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden success-message rounded-xl p-4 mb-6 text-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span id="successText">Download berhasil! Media siap diunduh.</span>
+                </div>
+                
+                <!-- Results Section -->
+                <div id="results" class="hidden">
+                    <h2 class="text-2xl font-semibold mb-6 text-center">
+                        Hasil Download
+                    </h2>
+                    
+                    <!-- Result Card -->
+                    <div class="card rounded-2xl p-6 mb-6 result-card">
+                        <div class="flex items-center mb-4">
+                            <div id="resultIcon" class="platform-icon">
+                                <i class="fab fa-instagram"></i>
+                            </div>
+                            <div>
+                                <h3 id="resultTitle" class="text-xl font-semibold">Instagram</h3>
+                                <p class="text-gray-500 dark:text-gray-400 text-sm">Video berhasil diunduh</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Thumbnail/Video Preview -->
+                        <div class="mb-6">
+                            <div id="mediaPreview" class="video-container">
+                                <!-- Video or image will be inserted here -->
+                            </div>
+                        </div>
+                        
+                        <!-- Download Buttons -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <a id="videoDownload" href="#" target="_blank" class="btn-primary p-4 rounded-xl text-center flex items-center justify-center">
+                                <i class="fas fa-video mr-2"></i> Download Video
+                            </a>
+                            <a id="imageDownload" href="#" target="_blank" class="bg-gray-800 hover:bg-gray-900 dark:bg-gray-200 dark:hover:bg-gray-300 dark:text-black p-4 rounded-xl text-center flex items-center justify-center text-white transition-all duration-300 border-2 outset border-white dark:border-gray-400">
+                                <i class="fas fa-image mr-2"></i> Download Gambar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="text-center py-6 text-gray-500 dark:text-gray-400">
+            <p>2025 | powered by sxyzz</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlInput = document.getElementById('urlInput');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const successMessage = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            const results = document.getElementById('results');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultIcon = document.getElementById('resultIcon');
+            const mediaPreview = document.getElementById('mediaPreview');
+            const videoDownload = document.getElementById('videoDownload');
+            const imageDownload = document.getElementById('imageDownload');
+            
+            // Platform detection mapping
+            const platformMap = {
+                'instagram.com': { name: 'Instagram', icon: 'fab fa-instagram' },
+                'youtube.com': { name: 'YouTube', icon: 'fab fa-youtube' },
+                'youtu.be': { name: 'YouTube', icon: 'fab fa-youtube' },
+                'youtube.com/shorts': { name: 'YouTube Shorts', icon: 'fas fa-mobile-alt' },
+                'tiktok.com': { name: 'TikTok', icon: 'fab fa-tiktok' },
+                'facebook.com': { name: 'Facebook', icon: 'fab fa-facebook' },
+                'fb.watch': { name: 'Facebook', icon: 'fab fa-facebook' },
+                'twitter.com': { name: 'Twitter', icon: 'fab fa-twitter' },
+                'x.com': { name: 'Twitter', icon: 'fab fa-twitter' },
+                'pinterest.com': { name: 'Pinterest', icon: 'fab fa-pinterest' },
+                'pin.it': { name: 'Pinterest', icon: 'fab fa-pinterest' },
+                'snapchat.com': { name: 'Snapchat', icon: 'fab fa-snapchat' },
+                'linkedin.com': { name: 'LinkedIn', icon: 'fab fa-linkedin' },
+                'whatsapp.com': { name: 'WhatsApp', icon: 'fab fa-whatsapp' },
+                'telegram.org': { name: 'Telegram', icon: 'fab fa-telegram' },
+                't.me': { name: 'Telegram', icon: 'fab fa-telegram' },
+                'reddit.com': { name: 'Reddit', icon: 'fab fa-reddit' },
+                'twitch.tv': { name: 'Twitch', icon: 'fab fa-twitch' },
+                'vimeo.com': { name: 'Vimeo', icon: 'fab fa-vimeo' },
+                'dailymotion.com': { name: 'Dailymotion', icon: 'fab fa-dailymotion' },
+                'soundcloud.com': { name: 'SoundCloud', icon: 'fab fa-soundcloud' },
+                'spotify.com': { name: 'Spotify', icon: 'fab fa-spotify' },
+                'tumblr.com': { name: 'Tumblr', icon: 'fab fa-tumblr' },
+                'flickr.com': { name: 'Flickr', icon: 'fab fa-flickr' },
+                'imgur.com': { name: 'Imgur', icon: 'fas fa-image' },
+                'likee.video': { name: 'Likee', icon: 'fas fa-video' },
+                'likee.com': { name: 'Likee', icon: 'fas fa-video' },
+                'kwai.com': { name: 'Kwai', icon: 'fas fa-film' },
+                'kwai-video.com': { name: 'Kwai', icon: 'fas fa-film' },
+                'threads.net': { name: 'Threads', icon: 'fas fa-comments' },
+                'mediafire.com': { name: 'MediaFire', icon: 'fas fa-cloud-download-alt' },
+                'terabox.com': { name: 'Terabox', icon: 'fas fa-box' },
+                'teraboxapp.com': { name: 'Terabox', icon: 'fas fa-box' },
+                'npmjs.com': { name: 'NPM', icon: 'fab fa-npm' },
+                'npm.im': { name: 'NPM', icon: 'fab fa-npm' },
+                'douyin.com': { name: 'Douyin', icon: 'fas fa-music' },
+                'iesdouyin.com': { name: 'Douyin', icon: 'fas fa-music' },
+                'netflix.com': { name: 'Netflix', icon: 'fas fa-film' },
+                'gotube.com': { name: 'Go Tube', icon: 'fas fa-play-circle' },
+                'gotube.id': { name: 'Go Tube', icon: 'fas fa-play-circle' },
+                'snackvideo.com': { name: 'Snack Video', icon: 'fas fa-cookie-bite' },
+                'snackvideo.tv': { name: 'Snack Video', icon: 'fas fa-cookie-bite' },
+                'vidio.com': { name: 'Vidio', icon: 'fas fa-video' }
+            };
+            
+            // Theme management
+            function initTheme() {
+                const savedTheme = localStorage.getItem('theme') || 'light';
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-mode');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                } else {
+                    document.body.classList.remove('dark-mode');
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                }
+            }
+            
+            function toggleTheme() {
+                if (document.body.classList.contains('dark-mode')) {
+                    document.body.classList.remove('dark-mode');
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                } else {
+                    document.body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                }
+            }
+            
+            // Validasi URL
+            function isValidUrl(url) {
+                try {
+                    const urlObj = new URL(url);
+                    return urlObj.protocol === 'http:' || urlObj.protocol === 'https:';
+                } catch (e) {
+                    return false;
+                }
+            }
+            
+            // Mendeteksi platform dari URL
+            function detectPlatform(url) {
+                // Deteksi YouTube Shorts terlebih dahulu
+                if (url.includes('youtube.com/shorts')) {
+                    return platformMap['youtube.com/shorts'];
+                }
+                
+                for (const domain in platformMap) {
+                    if (url.includes(domain)) {
+                        return platformMap[domain];
+                    }
+                }
+                return { name: 'Unknown Platform', icon: 'fas fa-question' };
+            }
+            
+            // Validasi input URL
+            function validateUrl(url) {
+                if (!url) {
+                    return { isValid: false, message: 'Masukkan URL video terlebih dahulu' };
+                }
+                
+                if (!isValidUrl(url)) {
+                    return { isValid: false, message: 'URL tidak valid. Pastikan URL diawali dengan http:// atau https://' };
+                }
+                
+                const platform = detectPlatform(url);
+                if (platform.name === 'Unknown Platform') {
+                    return { isValid: false, message: 'Platform tidak didukung. Pastikan URL berasal dari platform yang didukung' };
+                }
+                
+                return { isValid: true, platform };
+            }
+            
+            // Menampilkan error
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.classList.remove('hidden');
+                successMessage.classList.add('hidden');
+                setTimeout(() => {
+                    errorMessage.classList.add('hidden');
+                }, 5000);
+            }
+            
+            // Menampilkan success
+            function showSuccess(message) {
+                successText.textContent = message;
+                successMessage.classList.remove('hidden');
+                errorMessage.classList.add('hidden');
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 5000);
+            }
+            
+            // Clear input field
+            function clearInput() {
+                urlInput.value = '';
+                urlInput.focus();
+                clearBtn.style.display = 'none';
+            }
+            
+            // Memproses download
+            async function processDownload() {
+                const url = urlInput.value.trim();
+                
+                // Validasi input
+                const validation = validateUrl(url);
+                if (!validation.isValid) {
+                    showError(validation.message);
+                    return;
+                }
+                
+                // Tampilkan loading
+                loading.classList.remove('hidden');
+                results.classList.add('hidden');
+                errorMessage.classList.add('hidden');
+                successMessage.classList.add('hidden');
+                
+                try {
+                    // Encode URL untuk API
+                    const encodedUrl = encodeURIComponent(url);
+                    const apiUrl = `https://api.ryzumi.vip/api/downloader/aiodown?url=${encodedUrl}`;
+                    
+                    // Fetch data dari API dengan timeout
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 15000);
+                    
+                    const response = await fetch(apiUrl, {
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    
+                    const data = await response.json();
+                    
+                    // Validasi respons API
+                    if (!data || data.length === 0) {
+                        throw new Error('Tidak ada data yang diterima dari server');
+                    }
+                    
+                    const mediaData = data[0];
+                    
+                    if (!mediaData.video && !mediaData.image) {
+                        throw new Error('Tidak dapat mengunduh media dari URL tersebut');
+                    }
+                    
+                    // Update UI dengan data dari API
+                    resultTitle.textContent = validation.platform.name;
+                    
+                    // Update platform icon
+                    resultIcon.innerHTML = `<i class="${validation.platform.icon}"></i>`;
+                    
+                    // Tampilkan video atau gambar
+                    mediaPreview.innerHTML = '';
+                    if (mediaData.video) {
+                        const videoElement = document.createElement('video');
+                        videoElement.src = mediaData.video;
+                        videoElement.controls = true;
+                        videoElement.classList.add('w-full', 'rounded-xl');
+                        videoElement.setAttribute('poster', mediaData.thumbnail || '');
+                        mediaPreview.appendChild(videoElement);
+                    } else if (mediaData.image) {
+                        const imgElement = document.createElement('img');
+                        imgElement.src = mediaData.image;
+                        imgElement.alt = 'Thumbnail';
+                        imgElement.classList.add('w-full', 'rounded-xl');
+                        mediaPreview.appendChild(imgElement);
+                    }
+                    
+                    // Set link download
+                    videoDownload.href = mediaData.video || '#';
+                    imageDownload.href = mediaData.image || '#';
+                    
+                    // Validasi link download
+                    if (!mediaData.video && !mediaData.image) {
+                        throw new Error('Tidak ada link download yang tersedia');
+                    }
+                    
+                    // Sembunyikan tombol jika tidak ada link
+                    if (!mediaData.video) {
+                        videoDownload.style.display = 'none';
+                    } else {
+                        videoDownload.style.display = 'flex';
+                    }
+                    
+                    if (!mediaData.image) {
+                        imageDownload.style.display = 'none';
+                    } else {
+                        imageDownload.style.display = 'flex';
+                    }
+                    
+                    // Tampilkan hasil
+                    loading.classList.add('hidden');
+                    results.classList.remove('hidden');
+                    showSuccess('Media berhasil diunduh!');
+                    
+                } catch (error) {
+                    console.error('Download error:', error);
+                    loading.classList.add('hidden');
+                    
+                    if (error.name === 'AbortError') {
+                        showError('Waktu permintaan habis. Silakan coba lagi.');
+                    } else if (error.message.includes('HTTP error')) {
+                        showError('Terjadi kesalahan server. Silakan coba lagi nanti.');
+                    } else {
+                        showError(error.message || 'Terjadi kesalahan saat mengunduh media.');
+                    }
+                }
+            }
+            
+            // Event Listeners
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            downloadBtn.addEventListener('click', processDownload);
+            
+            urlInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    processDownload();
+                }
+            });
+            
+            urlInput.addEventListener('input', function() {
+                clearBtn.style.display = this.value ? 'flex' : 'none';
+            });
+            
+            clearBtn.addEventListener('click', clearInput);
+            
+            // Initialize
+            initTheme();
+            clearBtn.style.display = urlInput.value ? 'flex' : 'none';
+            
+            // Tambahkan contoh URL untuk platform baru
+            const exampleUrls = [
+                'https://www.instagram.com/reel/DLfN-rRPT-4/',
+                'https://www.douyin.com/video/123456789',
+                'https://www.netflix.com/watch/123456789',
+                'https://www.gotube.com/watch?v=abc123',
+                'https://www.snackvideo.com/video/123456789',
+                'https://www.vidio.com/watch/123456789'
+            ];
+            
+            // Tampilkan contoh URL secara acak saat halaman dimuat
+            const randomUrl = exampleUrls[Math.floor(Math.random() * exampleUrls.length)];
+            urlInput.placeholder = randomUrl;
+        });
+    </script>
+</body>
+</html>
